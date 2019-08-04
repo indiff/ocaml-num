@@ -1,0 +1,5 @@
+ocaml-num (1.2-1) experimental; urgency=medium
+
+  * Initial release (Closes: #933830)
+
+ -- Stéphane Glondu <glondu@debian.org>  Sun, 04 Aug 2019 19:12:00 +0200

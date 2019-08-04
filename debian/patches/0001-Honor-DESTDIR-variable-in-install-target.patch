@@ -1,0 +1,31 @@
+From: Stephane Glondu <steph@glondu.net>
+Date: Sun, 4 Aug 2019 09:53:21 +0200
+Subject: Honor DESTDIR variable in install target
+
+Forwarded: https://github.com/ocaml/num/pull/15
+---
+ src/Makefile | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/Makefile b/src/Makefile
+index 8a88035..df417a9 100644
+--- a/src/Makefile
++++ b/src/Makefile
+@@ -88,13 +88,14 @@ TOINSTALL_STUBS=
+ endif
+ 
+ install:
++	$(INSTALL_DIR) $(DESTDIR)$(STDLIBDIR)
+ 	cp META.in META
+ 	$(OCAMLFIND) install num META
+ 	rm -f META
+-	$(INSTALL_DATA) $(TOINSTALL) $(STDLIBDIR)
++	$(INSTALL_DATA) $(TOINSTALL) $(DESTDIR)$(STDLIBDIR)
+ ifeq "$(SUPPORTS_SHARED_LIBRARIES)" "true"
+-	$(INSTALL_DIR) $(STDLIBDIR)/stublibs
+-	$(INSTALL_DLL) $(TOINSTALL_STUBS) $(STDLIBDIR)/stublibs
++	$(INSTALL_DIR) $(DESTDIR)$(STDLIBDIR)/stublibs
++	$(INSTALL_DLL) $(TOINSTALL_STUBS) $(DESTDIR)$(STDLIBDIR)/stublibs
+ endif
+ 
+ findlib-install:
