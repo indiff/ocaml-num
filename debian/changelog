@@ -1,3 +1,9 @@
+ocaml-num (1.2-2) unstable; urgency=medium
+
+  * Upload to unstable
+
+ -- Stéphane Glondu <glondu@debian.org>  Tue, 05 Nov 2019 09:21:10 +0100
+
 ocaml-num (1.2-1) experimental; urgency=medium
 
   * Initial release (Closes: #933830)
