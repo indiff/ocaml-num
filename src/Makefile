@@ -7,19 +7,15 @@ INSTALL_DATA=install -m 644
 INSTALL_DLL=install
 INSTALL_DIR=install -d
 STDLIBDIR=$(shell $(OCAMLC) -where)
+DESTDIR ?=
 
 include $(STDLIBDIR)/Makefile.config
 
-ifeq "$(ARCH)" "i386"
-BNG_ARCH=ia32
-else ifeq "$(ARCH)" "amd64"
-BNG_ARCH=amd64
-else ifeq "$(ARCH)" "arm64"
-BNG_ARCH=arm64
-else ifeq "$(ARCH)" "power"
-BNG_ARCH=ppc
-else
+ifeq "$(filter i386 amd64 arm64 power,$(ARCH))" ""
+# Unsupported architecture
 BNG_ARCH=generic
+else
+BNG_ARCH=$(ARCH)
 endif
 
 CAMLCFLAGS=-w +a-4-9-41-42-44-45-48 -warn-error A -bin-annot -g \
@@ -87,18 +83,21 @@ else
 TOINSTALL_STUBS=
 endif
 
+VERSION=$(shell sed -ne 's/^ *version *: *"\([^"]*\)".*$$/\1/p' ../num.opam)
+
 install:
-	cp META.in META
+	$(INSTALL_DIR) $(DESTDIR)$(STDLIBDIR)
+	sed -e 's/%%VERSION%%/$(VERSION)/g' META.in > META
 	$(OCAMLFIND) install num META
 	rm -f META
-	$(INSTALL_DATA) $(TOINSTALL) $(STDLIBDIR)
+	$(INSTALL_DATA) $(TOINSTALL) $(DESTDIR)$(STDLIBDIR)
 ifeq "$(SUPPORTS_SHARED_LIBRARIES)" "true"
-	$(INSTALL_DIR) $(STDLIBDIR)/stublibs
-	$(INSTALL_DLL) $(TOINSTALL_STUBS) $(STDLIBDIR)/stublibs
+	$(INSTALL_DIR) $(DESTDIR)$(STDLIBDIR)/stublibs
+	$(INSTALL_DLL) $(TOINSTALL_STUBS) $(DESTDIR)$(STDLIBDIR)/stublibs
 endif
 
 findlib-install:
-	grep -Fv '^' META.in > META
+	sed -e '/\^/d' -e 's/%%VERSION%%/$(VERSION)/g' META.in > META
 	$(OCAMLFIND) install num META $(TOINSTALL) $(TOINSTALL_STUBS)
 	rm -f META
 
@@ -106,9 +105,9 @@ findlib-uninstall:
 	$(OCAMLFIND) remove num
 
 uninstall: findlib-uninstall
-	cd $(STDLIBDIR) && rm -f $(TOINSTALL)
+	cd $(DESTDIR)$(STDLIBDIR) && rm -f $(TOINSTALL)
 ifeq "$(SUPPORTS_SHARED_LIBRARIES)" "true"
-	cd $(STDLIBDIR)/stublibs && rm -f $(TOINSTALL_STUBS) 
+	cd $(DESTDIR)$(STDLIBDIR)/stublibs && rm -f $(TOINSTALL_STUBS)
 endif
 
 clean:
