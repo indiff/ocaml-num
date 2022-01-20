@@ -1,2 +1,2 @@
-version=3
+version=4
 https://github.com/ocaml/num/releases .*/archive/v(.*)\.tar\.gz
