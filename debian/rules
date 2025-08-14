@@ -3,14 +3,5 @@
 
 include /usr/share/ocaml/ocamlvars.mk
 
-DESTDIR=$(CURDIR)/debian/tmp
-export OCAMLFIND_DESTDIR=$(DESTDIR)/$(OCAML_STDLIB_DIR)
-
 %:
-	dh $@ --with ocaml
-
-override_dh_auto_build:
-	$(MAKE) PROFILE=release
-
-execute_before_dh_auto_install:
-	mkdir -p $(OCAMLFIND_DESTDIR)
+	dh $@ --with ocaml --buildsystem ocaml_dune

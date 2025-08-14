@@ -1,4 +1,6 @@
 @OCamlDllDir@
 @OCamlStdlibDir@/num/META
-@OCamlStdlibDir@/*.cma
-OPT: @OCamlStdlibDir@/*.cmxs
+@OCamlStdlibDir@/num/*.cma
+OPT: @OCamlStdlibDir@/num/*.cmxs
+@OCamlStdlibDir@/num/core/*.cma
+OPT: @OCamlStdlibDir@/num/core/*.cmxs

@@ -1,7 +1,11 @@
-@OCamlStdlibDir@/num-top
-@OCamlStdlibDir@/*.mli
-@OCamlStdlibDir@/*.cmi
-@OCamlStdlibDir@/*.cmti
-@OCamlStdlibDir@/*.a
-OPT: @OCamlStdlibDir@/*.cmx
-OPT: @OCamlStdlibDir@/*.cmxa
+@OCamlStdlibDir@/num/*opam*
+@OCamlStdlibDir@/num/*dune*
+OPT: @OCamlStdlibDir@/num/*.cmxa
+@OCamlStdlibDir@/num/*/*.ml*
+@OCamlStdlibDir@/num/*/*.cmt*
+@OCamlStdlibDir@/num/*/*.cmi
+@OCamlStdlibDir@/num/*/*.a
+OPT: @OCamlStdlibDir@/num/*/*.cmx
+OPT: @OCamlStdlibDir@/num/*/*.cmxa
+@OCamlStdlibDir@/num_top/META
+@OCamlStdlibDir@/num/top/*.cma
