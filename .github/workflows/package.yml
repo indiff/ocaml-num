@@ -1,0 +1,117 @@
+name: Build installable package (Ubuntu 25.10 in Docker)
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-deb:
+    name: Build .deb in ubuntu:25.10 container
+    runs-on: ubuntu-latest
+    container:
+      image: ubuntu:25.10
+
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      OPAMYES: "true"
+      OPAMCONFIRMLEVEL: unsafe-yes
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Mark repo as safe for Git inside container
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Install system dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git \
+            build-essential m4 pkg-config rsync unzip patch \
+            libgmp-dev libffi-dev \
+            opam ocaml-findlib \
+            dpkg-dev
+          update-ca-certificates
+
+      - name: Initialize opam
+        run: |
+          opam init -y --disable-sandboxing --bare
+          # Create a local switch with OCaml 5.3.0 (adjust if needed)
+          opam switch create . 5.3.0
+
+      - name: Install dune and deps
+        run: |
+          opam install -y dune
+          # Install project dependencies (without actually installing the package yet)
+          opam install -y . --deps-only --with-doc --with-test
+          # Pin current project (no action)
+          opam pin add -y num . --no-action
+
+      - name: Build with dune
+        run: |
+          opam exec -- dune build @install
+
+      - name: Stage install to DESTDIR
+        run: |
+          rm -rf package-root
+          mkdir -p package-root
+          # Install into staging directory with prefix=/usr
+          opam exec -- dune install --prefix=/usr --destdir="$PWD/package-root"
+
+      - name: Generate Debian control file
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p package-root/DEBIAN
+
+          # Determine version from opam metadata (fallback to git describe)
+          ver="$(opam show -f version . 2>/dev/null || true)"
+          if [ -z "$ver" ]; then
+            if git describe --tags --always --dirty >/dev/null 2>&1; then
+              ver="$(git describe --tags --always --dirty | sed 's/^v//')"
+            else
+              ver="0.0.0+unknown"
+            fi
+          fi
+
+          arch="$(dpkg --print-architecture)"
+
+          maint="${GITHUB_ACTOR:-maintainer}@users.noreply.github.com"
+
+          # Basic dependencies for an OCaml library at runtime
+          depends="ocaml, ocaml-findlib"
+
+          cat > package-root/DEBIAN/control <<EOF
+          Package: ocaml-num
+          Version: ${ver}
+          Section: libs
+          Priority: optional
+          Architecture: ${arch}
+          Maintainer: ${maint}
+          Depends: ${depends}
+          Description: OCaml arbitrary-precision rational arithmetic library (num)
+           This package provides the legacy Num library for OCaml, offering
+           big integers, rationals, and elementary operations.
+          EOF
+
+          echo "version=${ver}" >> "$GITHUB_OUTPUT"
+          echo "arch=${arch}" >> "$GITHUB_OUTPUT"
+
+      - name: Build .deb
+        run: |
+          set -euo pipefail
+          out="ocaml-num_${{ steps.meta.outputs.version }}_${{ steps.meta.outputs.arch }}.deb"
+          dpkg-deb --build package-root "$out"
+          echo "Built package: $out"
+          ls -l "$out"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocaml-num_${{ steps.meta.outputs.version }}_${{ steps.meta.outputs.arch }}.deb
+          path: ocaml-num_${{ steps.meta.outputs.version }}_${{ steps.meta.outputs.arch }}.deb
+          if-no-files-found: error
