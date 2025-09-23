@@ -157,7 +157,7 @@ $(eval $(call GENERATE_INSTALL_FILE,modern))
 install: num-top-install
 	$(INSTALL_DIR) $(DESTDIR)$(STDLIBDIR)
 	cp META.num META
-	$(OCAMLFIND) install -replace num META
+	$(OCAMLFIND) install -add num META
 	rm -f META
 	$(INSTALL_DATA) $(TOINSTALL) $(DESTDIR)$(STDLIBDIR)
 ifeq "$(NATDYNLINK)" "true"
